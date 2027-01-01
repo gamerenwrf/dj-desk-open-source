@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {makeDesk} from './browser-harness.mjs';
+const h=await makeDesk();
+try{
+ const {page,db}=h;
+ const xml=await readFile(new URL('./fixtures/traktor-synthetic.nml',import.meta.url),'utf-8');
+ await page.goto(h.origin+'/#setlists');
+ await page.getByLabel('Пароль').fill(h.pass);await page.getByRole('button',{name:'Войти'}).click();
+ const importer=page.getByRole('button',{name:'Импорт .nml',exact:true});await importer.click();
+ const dlg=page.getByRole('dialog',{name:'Импорт Traktor NML'});
+ const choose=dlg.locator('input[type=file]');
+ await choose.setInputFiles({name:'invalid.nml',mimeType:'application/xml',buffer:Buffer.from('<!DOCTYPE NML [<!ENTITY private SYSTEM "file:///test">]><NML/>')});
+ await dlg.getByRole('alert').getByText(/неподдерживаемые XML/).waitFor();
+ assert.equal(db.prepare('select count(*) n from tracks').get().n,0);
+ const file={name:'collection.nml',mimeType:'application/xml',buffer:Buffer.concat([Buffer.from([255,254]),Buffer.from(xml.replace('UTF-8','UTF-16'),'utf16le')])};
+ await choose.setInputFiles(file);
+ await dlg.getByText('2 треков · 1 плейлистов',{exact:true}).waitFor();
+ assert.equal(db.prepare('select count(*) n from tracks').get().n,0);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await dlg.getByRole('button',{name:'Сохранить импорт',exact:true}).click();
+ await dlg.getByText(/^Импорт завершён/).waitFor();
+ assert.deepEqual(db.prepare('select tracks.title from setlist_tracks join tracks on tracks.id=track_id order by position').all().map(row=>row.title),['Финал','Утро & ночь']);
+ assert.equal(db.prepare('select bpm from tracks where title = ?').get('Утро & ночь').bpm,126.14);
+ assert.equal(db.prepare('select count(*) n from tracks where notes like ?').get('%private_folder%').n,0);
+ await dlg.getByRole('button',{name:'Закрыть',exact:true}).click();await importer.click();
+ await choose.setInputFiles(file);await dlg.getByRole('button',{name:'Сохранить импорт',exact:true}).click();
+ await dlg.getByText(/^Импорт завершён/).waitFor();
+ assert.equal(db.prepare('select count(*) n from tracks').get().n,2);
+ assert.equal(db.prepare('select count(*) n from setlists').get().n,1);
+ assert.deepEqual(h.errors,[]);
+ console.log('PASS iPhone-sized browser: rejects DOCTYPE, UTF-16 preview no writes, metadata only, playlist order, retry no duplicates');
+}finally{await h.browser.close()}

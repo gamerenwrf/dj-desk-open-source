@@ -1,0 +1,8 @@
+{
+  "name": "dj-desk",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {"binding":"DB","database_name":"dj-desk","database_id":"00000000-0000-4000-8000-000000000001","migrations_dir":"migrations"}
+  ]
+}

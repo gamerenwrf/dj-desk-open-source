@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NML VERSION="19">
+<COLLECTION ENTRIES="3">
+<ENTRY TITLE="Утро &amp; ночь" ARTIST="Вымышленный артист"><LOCATION DIR="/:private_folder/:set/:" FILE="a.mp3" VOLUME="DJUSB"/><INFO PLAYTIME="244.3" GENRE="House" COMMENT="Синтетическая запись" KEY="8A"/><TEMPO BPM="126.135"/></ENTRY>
+<ENTRY TITLE="Финал" ARTIST="Другой артист"><LOCATION DIR="/:private_folder/:set/:" FILE="b.mp3" VOLUME="DJUSB"/><INFO PLAYTIME="242"/><MUSICAL_KEY VALUE="19"/></ENTRY>
+<ENTRY TITLE="Утро &amp; ночь" ARTIST="Вымышленный артист"><LOCATION DIR="/:private_folder/:dup/:" FILE="a-copy.mp3" VOLUME="D:"/><INFO PLAYTIME="244.3"/></ENTRY>
+</COLLECTION>
+<PLAYLISTS><NODE TYPE="FOLDER" NAME="$ROOT"><SUBNODES COUNT="1"><NODE TYPE="PLAYLIST" NAME="Порядок теста"><PLAYLIST ENTRIES="4" TYPE="LIST">
+<ENTRY><PRIMARYKEY TYPE="TRACK" KEY="DJUSB/:private_folder/:set/:b.mp3"/></ENTRY>
+<ENTRY><PRIMARYKEY TYPE="TRACK" KEY="DJUSB/:private_folder/:set/:a.mp3"/></ENTRY>
+<ENTRY><PRIMARYKEY TYPE="TRACK" KEY="D:/:private_folder/:dup/:a-copy.mp3"/></ENTRY>
+<ENTRY><PRIMARYKEY TYPE="TRACK" KEY="DJUSB/:private_folder/:set/:missing.mp3"/></ENTRY>
+</PLAYLIST></NODE></SUBNODES></NODE></PLAYLISTS></NML>
